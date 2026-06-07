@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Agendar Cita</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{--gold:#C9A84C;--dark:#111;--dark2:#1C1C1C;--surface:#222;--border:#383838;--text:#F0EDE8;--text2:#A09A92;--text3:#6A6560;--green:#5BBF7A;--red:#E05050;--font-display:'Bebas Neue',sans-serif;--font-body:'DM Sans',sans-serif;--radius:14px;--radius-sm:8px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--dark);color:var(--text);font-family:var(--font-body);min-height:100dvh}
+.page{max-width:430px;margin:0 auto;padding:20px 16px 40px}
+.input-label{font-size:12px;color:var(--text2);margin-bottom:5px;display:block}
+.input-group{margin-bottom:12px}
+input,select{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;color:var(--text);font-family:var(--font-body);outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+select option{background:var(--dark2)}
+.btn{padding:12px 16px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;cursor:pointer;border:none;font-family:var(--font-body);width:100%}
+.btn-primary{background:var(--gold);color:var(--dark)}
+.btn:active{opacity:0.8}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#2E2E2E;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 16px;font-size:13px;color:var(--text);z-index:200;opacity:0;transition:opacity 0.3s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1}
+#loading{text-align:center;padding:80px 20px;color:var(--text3)}
+#loading i{font-size:48px;display:block;margin-bottom:12px;color:var(--gold)}
+#contenido{display:none}
+#pantalla-exito{display:none;text-align:center;padding:60px 20px}
+#pantalla-exito i{font-size:56px;color:var(--green);display:block;margin-bottom:16px}
+#pantalla-exito h2{font-family:var(--font-display);font-size:28px;letter-spacing:1px;margin-bottom:8px}
+#pantalla-exito p{font-size:13px;color:var(--text2);margin-bottom:24px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div id="loading"><i class="ti ti-scissors"></i><p>Cargando...</p></div>
+
+  <div id="contenido">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--dark);margin:0 auto 12px;overflow:hidden" id="cp-logo"><i class="ti ti-scissors"></i></div>
+      <h1 style="font-family:var(--font-display);font-size:32px;color:var(--gold);letter-spacing:2px" id="cp-nombre">BARBERÍA</h1>
+      <p style="font-size:12px;color:var(--text2);margin-top:4px">Agenda tu cita en línea</p>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <div style="font-family:var(--font-display);font-size:60px;color:var(--gold);line-height:1" id="cp-espera">0</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:4px">personas en espera ahora</div>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:var(--dark2);border-radius:var(--radius-sm);padding:10px">
+          <div style="font-size:11px;color:var(--text3)">Tiempo estimado</div>
+          <div style="font-size:16px;font-weight:600;color:var(--text);margin-top:3px" id="cp-tiempo">Sin espera</div>
+        </div>
+        <div style="background:var(--dark2);border-radius:var(--radius-sm);padding:10px">
+          <div style="font-size:11px;color:var(--text3)">Próximo turno</div>
+          <div style="font-size:16px;font-weight:600;color:var(--green);margin-top:3px" id="cp-turno">Ahora</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-family:var(--font-display);font-size:20px;color:var(--gold);letter-spacing:1px;margin-bottom:16px">AGENDAR CITA</div>
+      <div class="input-group"><label class="input-label">Tu nombre *</label><input type="text" id="cp-cliente" placeholder="Nombre completo"></div>
+      <div class="input-group"><label class="input-label">Tu teléfono</label><input type="tel" id="cp-telefono" placeholder="Ej: 8888-1234"></div>
+      <div class="input-group"><label class="input-label">Servicio</label><select id="cp-servicio"></select></div>
+      <div class="input-group"><label class="input-label">Fecha *</label><input type="date" id="cp-fecha"></div>
+      <div class="input-group"><label class="input-label">Hora preferida</label><select id="cp-hora"></select></div>
+      <button class="btn btn-primary" onclick="enviarCita()"><i class="ti ti-brand-whatsapp" style="vertical-align:-2px;margin-right:6px"></i>Enviar por WhatsApp</button>
+    </div>
+    <p style="text-align:center;font-size:11px;color:var(--text3)">Se abrirá WhatsApp con tu solicitud lista para enviar.</p>
+  </div>
+
+  <div id="pantalla-exito">
+    <i class="ti ti-circle-check"></i>
+    <h2>¡LISTO!</h2>
+    <p>Tu solicitud fue enviada.<br>El barbero te confirmará tu cita.</p>
+    <button class="btn btn-primary" onclick="document.getElementById('pantalla-exito').style.display='none';document.getElementById('contenido').style.display='block'">Hacer otra solicitud</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAUDYqTMWxfQv8WssQ8QD7me_0F08RAfX0",
+  authDomain: "mi-barberia-5db0b.firebaseapp.com",
+  databaseURL: "https://mi-barberia-5db0b-default-rtdb.firebaseio.com",
+  projectId: "mi-barberia-5db0b",
+  storageBucket: "mi-barberia-5db0b.firebasestorage.app",
+  messagingSenderId: "359215810878",
+  appId: "1:359215810878:web:ad85abecae46cad754846f"
+});
+const db = firebase.database();
+
+const toast = msg => { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); };
+const hoy = () => new Date().toISOString().split('T')[0];
+const fmt = (n,m) => (m||'C$') + Number(n).toLocaleString();
+
+let datosGlobales = { cfg:{}, servicios:[], espera:0 };
+
+function poblarHoras(cfg, espera) {
+  const [aH] = (cfg.apertura||'08:00').split(':').map(Number);
+  const [cH,cM] = (cfg.cierre||'18:00').split(':').map(Number);
+  const mins = espera * (cfg.duracion||20);
+  const now = new Date(); if(mins>0) now.setMinutes(now.getMinutes()+mins);
+  const sugTotal = now.getHours()*60+now.getMinutes();
+  const slots=[], startTotal=aH*60, endTotal=cH*60+cM;
+  for(let t=startTotal;t<=endTotal;t+=30){
+    const h=Math.floor(t/60),m=t%60,ampm=h<12?'AM':'PM',h12=h===0?12:h>12?h-12:h;
+    slots.push({label:`${h12}:${String(m).padStart(2,'0')} ${ampm}`,val:`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`,total:t});
+  }
+  let bestIdx=0,bestDiff=Infinity;
+  slots.forEach((s,i)=>{const d=Math.abs(s.total-sugTotal);if(d<bestDiff){bestDiff=d;bestIdx=i;}});
+  document.getElementById('cp-hora').innerHTML=slots.map((s,i)=>`<option value="${s.val}"${i===bestIdx?' selected':''}>${s.label}</option>`).join('');
+}
+
+function actualizarEspera(espera, cfg) {
+  document.getElementById('cp-espera').textContent = espera;
+  const mins = espera*(cfg.duracion||20);
+  document.getElementById('cp-tiempo').textContent = mins>0?'~'+mins+' min':'Sin espera';
+  const now=new Date(); if(mins>0) now.setMinutes(now.getMinutes()+mins);
+  document.getElementById('cp-turno').textContent = mins>0 ? now.toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit',hour12:true}) : 'Ahora';
+  poblarHoras(cfg, espera);
+}
+
+async function init() {
+  try {
+    const snap = await db.ref('barberia').get();
+    if(!snap.exists()) {
+      document.getElementById('loading').innerHTML='<i class="ti ti-alert-circle" style="font-size:40px;display:block;margin-bottom:12px;color:#C9A84C"></i><p style="color:#A09A92">No hay datos configurados aún.<br>El barbero debe abrir el sistema primero.</p>';
+      return;
+    }
+    const d = snap.val();
+    const cfg = d.cfg || {};
+    
+    // Servicios pueden ser array u objeto
+    let servicios = [];
+    if(d.servicios) {
+      if(Array.isArray(d.servicios)) servicios = d.servicios.filter(Boolean);
+      else servicios = Object.values(d.servicios);
+    }
+    
+    const espera = d.espera || 0;
+    datosGlobales = {cfg, servicios, espera};
+
+    document.title = cfg.nombre||'Agendar Cita';
+    document.getElementById('cp-nombre').textContent = cfg.nombre||'BARBERÍA';
+    if(cfg.logo) document.getElementById('cp-logo').innerHTML=`<img src="${cfg.logo}" style="width:100%;height:100%;object-fit:cover">`;
+
+    document.getElementById('cp-servicio').innerHTML =
+      '<option value="0">💈 Decidir en la barbería</option>' +
+      (servicios.length ? servicios.map(s=>`<option value="${s.id}">${s.nombre} — ${fmt(s.precio,cfg.moneda)}</option>`).join('') : '');
+    
+    document.getElementById('cp-fecha').value = hoy();
+    actualizarEspera(espera, cfg);
+
+    // Escuchar espera en tiempo real
+    db.ref('barberia/espera').on('value', snap => {
+      const val = snap.exists() ? snap.val() : 0;
+      datosGlobales.espera = val;
+      actualizarEspera(val, datosGlobales.cfg);
+    });
+
+    document.getElementById('loading').style.display='none';
+    document.getElementById('contenido').style.display='block';
+  } catch(e) {
+    console.error(e);
+    document.getElementById('loading').innerHTML='<i class="ti ti-wifi-off" style="font-size:40px;display:block;margin-bottom:12px;color:#E05050"></i><p style="color:#A09A92">No se pudo conectar.<br>Verifica tu internet.</p>';
+  }
+}
+
+function enviarCita() {
+  const cliente=document.getElementById('cp-cliente').value.trim();
+  const telefono=document.getElementById('cp-telefono').value.trim();
+  const fecha=document.getElementById('cp-fecha').value;
+  const horaVal=document.getElementById('cp-hora').value;
+  const servicioId=document.getElementById('cp-servicio').value;
+  if(!cliente){toast('Por favor escribe tu nombre');return;}
+  if(!fecha){toast('Por favor elige una fecha');return;}
+  const {cfg,servicios}=datosGlobales;
+  const serv=servicios.find(s=>String(s.id)===String(servicioId));
+  let horaDisplay=horaVal;
+  if(horaVal){const [hh,mm]=horaVal.split(':').map(Number);const ampm=hh<12?'AM':'PM';const h12=hh===0?12:hh>12?hh-12:hh;horaDisplay=`${h12}:${String(mm).padStart(2,'0')} ${ampm}`;}
+
+  // Guardar solicitud en Firebase
+  const id = 'sol_' + Date.now();
+  const solicitud = {
+    id, cliente, telefono, fecha,
+    hora: horaDisplay,
+    servicio: serv ? serv.nombre : 'Decidir en la barbería',
+    estado: 'pendiente',
+    ts: Date.now()
+  };
+  db.ref('barberia/solicitudes/' + id).set(solicitud).catch(()=>{});
+
+  // Enviar WhatsApp también
+  const msg=`Hola ${cfg.nombre||'Barbería'}! Quiero agendar una cita:\n\n👤 Nombre: ${cliente}\n📞 Teléfono: ${telefono||'No indicado'}\n✂️ Servicio: ${serv?serv.nombre:'Decidir en la barbería'}\n📅 Fecha: ${fecha}\n🕐 Hora: ${horaDisplay}\n\n¡Gracias!`;
+  const wa=(cfg.whatsapp||'').replace(/\D/g,'');
+  if(wa) window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`);
+
+  setTimeout(()=>{document.getElementById('contenido').style.display='none';document.getElementById('pantalla-exito').style.display='block';},400);
+}
+
+init();
+</script>
+</body>
+</html>
